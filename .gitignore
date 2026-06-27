@@ -1,0 +1,28 @@
+# 模型文件（较大，请按 README 下载）
+*.rknn
+*.onnx
+*.pt
+
+# 原始演示视频（用 assets/demo.gif 展示）
+*.avi
+*.mp4
+
+# 根目录的中间 / 测试图片（保留 assets/ 下的展示图）
+/*.jpg
+/*.png
+/*.jpeg
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# 板端运行时输出
+out/
+*.log
+
+# OS / 编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
