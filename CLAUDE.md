@@ -29,6 +29,7 @@
 | NPU demo | `~/npu_demo/`（resnet18 推理 + 基准）；`~/classroom_demo/`（课堂人数统计实时检测，见下） |
 | 供电 | 5V/3A USB-C 快充头，实测满足；想满载烤机再买官方 5V4A |
 | 详细验机记录 | `00验机记录20260611.md`（本目录下） |
+| GitHub SSH | 板子自己有一把 `ed25519` key（`ssh-ed25519 ...orangepi-rk3588`），已加进 GitHub 个人账号（2026-07-10，Authentication Key，⚠️ 账号级权限非仓库级，详见 `00base\resources.md` §三），可直接在板上 `git clone`/`pull` |
 
 ## 课堂人数统计 demo（已跑通 2026-06-14，IoT 课程交付件）
 
@@ -75,6 +76,7 @@ pip3 install -i https://pypi.tuna.tsinghua.edu.cn/simple \
 **简历项目 #2 已端到端跑通 ✅**：自己用 PC 端 rknn-toolkit2 把 yolov8n 转成 RKNN → scp 上板 → load + init 全通过 → 板端实时检测 demo **NPU 60.7 FPS**。即「PC 训练/转换 → INT8 量化 → scp → 板端推理」完整闭环亲手走通。
 
 > **关键坑**：YOLOv8 导出用 airockchip 的 ultralytics_yolov8 分支，不要用官方原版（INT8 量化掉点严重）。
+> ⚠️ **前沿更新(2026-07-10 发现)**：Ultralytics 2026-01-14 发布 **YOLO26**，官方原生支持 RKNN 导出(`model.export(format="rknn")`)，**这条坑对 YOLO26 已失效**——细节见 `01study\embAI\_学习资源与前沿追踪.md`。项目不用重做，但面试被问"知道最新进展吗"时能接得上。
 
 ## 工具链分工
 
