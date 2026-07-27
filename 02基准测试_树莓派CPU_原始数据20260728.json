@@ -1,0 +1,78 @@
+[
+  {
+    "model": "yolov8n.onnx",
+    "size_mb": 12.26,
+    "threads": 4,
+    "mean_ms": 486.2,
+    "p50_ms": 485.8,
+    "p99_ms": 528.4,
+    "min_ms": 468.6,
+    "max_ms": 530.0,
+    "fps": 2.06,
+    "soc_before": {
+      "temp_c": 52.6,
+      "cpu_mhz": 1800
+    },
+    "soc_after": {
+      "temp_c": 65.2,
+      "cpu_mhz": 1800
+    }
+  },
+  {
+    "model": "yolov8n.onnx",
+    "size_mb": 12.26,
+    "threads": 1,
+    "mean_ms": 1194.8,
+    "p50_ms": 1194.2,
+    "p99_ms": 1204.4,
+    "min_ms": 1191.8,
+    "max_ms": 1209.6,
+    "fps": 0.84,
+    "soc_before": {
+      "temp_c": 57.0,
+      "cpu_mhz": 1800
+    },
+    "soc_after": {
+      "temp_c": 56.0,
+      "cpu_mhz": 1800
+    }
+  },
+  {
+    "model": "yolov8n_int8.onnx",
+    "size_mb": 3.44,
+    "threads": 4,
+    "mean_ms": 213.4,
+    "p50_ms": 210.3,
+    "p99_ms": 231.5,
+    "min_ms": 208.1,
+    "max_ms": 233.3,
+    "fps": 4.68,
+    "soc_before": {
+      "temp_c": 61.8,
+      "cpu_mhz": 1800
+    },
+    "soc_after": {
+      "temp_c": 69.1,
+      "cpu_mhz": 1800
+    }
+  },
+  {
+    "model": "yolov8n_int8.onnx",
+    "size_mb": 3.44,
+    "threads": 1,
+    "mean_ms": 599.0,
+    "p50_ms": 598.9,
+    "p99_ms": 601.3,
+    "min_ms": 598.0,
+    "max_ms": 601.6,
+    "fps": 1.67,
+    "soc_before": {
+      "temp_c": 62.3,
+      "cpu_mhz": 1800
+    },
+    "soc_after": {
+      "temp_c": 60.4,
+      "cpu_mhz": 1800
+    }
+  }
+]
