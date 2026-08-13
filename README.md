@@ -1,7 +1,10 @@
 # 智慧教室 · 边缘端实时人数统计（RK3588 NPU + YOLOv5s INT8）
 
-> 在 Orange Pi 5（RK3588S）的 NPU 上，用 INT8 量化的 YOLOv5s 做纯板端、headless 的实时课堂人数统计，三核 NPU 实测 **40.8 FPS**。
+> 在 Orange Pi 5（RK3588S）的 NPU 上，用 INT8 量化的 YOLOv5s 做纯板端、headless 的实时课堂人数统计，三核 NPU 实测 **40.8 FPS**（端到端）。
 > 这是边缘 AI INT8 量化部署主线的落地件（IoT 课程交付）。
+>
+> 🔬 **完整基准与性能归因**（YOLOv8n / YOLO26n / YOLOv5s 多核扩展、输入格式代价、校准集效应）见
+> [`rk3588-npu-benchmark`](https://github.com/15573/rk3588-npu-benchmark)。
 
 ![demo](assets/demo.gif)
 ![result](assets/result.jpg)
@@ -12,7 +15,7 @@
 
 | 模型 | NPU 核心配置 | 帧率/单帧耗时 | 说明 |
 |------|-------------|---------------|------|
-| YOLOv5s（COCO 80 类，640×640，INT8） | 三核 `NPU_CORE_0_1_2` | **40.8 FPS** / **24.5 ms** | 实际推理不含预处理、后处理及 I/O |
+| YOLOv5s（COCO 80 类，640×640，INT8） | 三核 `NPU_CORE_0_1_2` | **40.8 FPS** / **24.5 ms**（端到端，含前后处理） | 纯推理 15.35 ms / 65.15 FPS，见 benchmark 仓库 |
 | ResNet18（验机基准） | 三核并发 | 354.5 FPS / 2.82 ms | 见 `00验机记录20260611.md`，用于旁证 NPU 算力 |
 
 ---
@@ -52,7 +55,7 @@
 2. **模型传输**：通过 `scp` 将生成的 `.rknn` 模型拷贝到 Orange Pi 5。
 3. **板端推理**：Orange Pi 5 仅用 `rknn-toolkit-lite2` 加载模型并运行推理（板端不具备模型转换能力）。
 
-> 同一套工具链已自主将 **YOLOv8n** 端到端转换并部署（PC 转换→INT8→上板→板端实测 **60.7 FPS**），验证了完整流水线；本仓库演示的是 YOLOv5s 课堂人数统计 demo。
+> 同一套工具链已自主将 **YOLOv8n** 端到端转换并部署（PC 转换→INT8→上板→板端三核实测 **40.55 FPS**，完整基准见 [`rk3588-npu-benchmark`](https://github.com/15573/rk3588-npu-benchmark)）；本仓库演示的是 YOLOv5s 课堂人数统计 demo。
 
 ---
 
