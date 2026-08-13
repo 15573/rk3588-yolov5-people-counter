@@ -1,7 +1,8 @@
 # CLAUDE.md
 
 边缘 AI 主线（YOLOv5s/YOLOv8n + RK3588 NPU INT8 部署）的硬件与部署细节，简历项目 #2。
-跨项目背景（求职方向、简历项目全貌）见 `00base\resources.md` §零；本文件只放这个项目自己的事实。
+基准测试与性能归因（四模型对照、多核扩展、输入格式代价）已拆到独立 PUBLIC 仓库 **`rk3588-npu-benchmark`**（本地 `pythoncode\rk3588-npu-benchmark\`），环境重建手册与坑总表都在那个仓库的 `docs/`，本文件只记硬件与部署事实。
+跨项目背景（求职方向、简历项目全貌）见 `00base\resources.md` §零。
 
 ## 硬件清单
 
@@ -72,6 +73,9 @@ pip3 install -i https://pypi.tuna.tsinghua.edu.cn/simple \
 | 工具 | rknn-toolkit2 2.3.2（清华 PyPI 装，匹配板子 lite2 2.3.2）；numpy 1.26.4 |
 | 坑 | 系统 python 是 3.14 太新、rknn 无对应 wheel → 必须建 3.10 env；rknn 硬依赖 torch+CUDA（~2.5G，清华源下不烧计量线） |
 
+> ⚠️ **2026-08-13 WSL 重建**：WSL2 Ubuntu 于 2026-07-29 被重建（搞 xv6 时重装），原 conda env `rknn` 连同 yolov8n 产物**全部丢失**。08-13 重建完成，关键版本锁定：onnx **1.14.1**（不是 rknn 声明的 1.16.1，见坑 #8）、setuptools<81、torchvision 0.19.0（配 torch 2.4.0）。完整 13 坑 + 复刻命令见 benchmark 仓库 `docs/环境重建操作手册.md`。
+> 意外收获：07-28 原始 `yolov8n.rknn`（MD5 `c6e23254`）一直留在板子 `~/bench_yolov8n/`，未随 WSL 丢失。
+
 **简历项目 #2 已端到端跑通 ✅**：自己用 PC 端 rknn-toolkit2 把 yolov8n 转成 RKNN → scp 上板 → 板端推理。即「PC 训练/转换 → INT8 量化 → scp → 板端推理」完整闭环亲手走通。
 
 > ⚠️ **2026-07-28 数字修正**：原记录「NPU 60.7 FPS」**无法复现，已作废**。
@@ -128,11 +132,27 @@ CPU 占用全程仅 4-13%，排除 CPU 瓶颈。官方 Detect 头把 DFL / Sigmo
 target/device_id/async_mode/core_mask）。**逐层算子分配与量化精度分析必须在 PC 端 WSL2
 用完整版 rknn-toolkit2 做。**
 
+### 2026-08-13 四模型对照（结论在 benchmark 仓库）
+
+新增 YOLO26n + 重建 yolov8n，四模型交叉验证「后处理在图内 ⇒ 加核零收益」这条规律：
+
+| 模型（后处理位置） | 1 核 | 3 核 | 扩展比 |
+|---|---|---|---|
+| yolov8n_orig（图内） | 24.78 ms | 27.21 ms | 0.91× |
+| yolov8n_new（图内） | 23.49 ms | 26.09 ms | 0.90× |
+| yolo26n（图内，end2end=False） | 27.71 ms | 29.34 ms | 0.94× |
+| yolov5s（**图外**） | 25.90 ms | **17.97 ms** | **1.44×** ✅ |
+
+- **YOLO26 的坑**：官方号称「移除 DFL 后处理」是 `end2end=True` 那条路（输出 `[1,300,6]`，在 RK3588 上段错误）；退回 `end2end=False` 后后处理仍在图内（Sigmoid×88 比 v8 的 58 更多），照样零收益。
+- **24.66 的波动**：07-28 三核 24.66ms，08-13 复测三核 ~27ms、单核 24.78ms。加核零收益现象稳定复现，但绝对延迟有 ~10% 波动（p99 可达 40ms+），归因待查（NPU DVFS / 供电 / 后台负载）。
+- **发现三（未定论）**：校准集不同（orig vs COCO128）似乎影响多核扩展行为，需 PC 端 `eval_perf` 逐层分析。
+
 ### 待办
 
 - [ ] 用 airockchip 分支重导 YOLOv8n，验证多核失衡是否消失（发现一的直接后续，做完即「发现→假设→验证」闭环）
-- [ ] PC 端 WSL2 跑逐层量化精度分析
+- [ ] PC 端 WSL2 跑逐层量化精度分析（含「校准集影响多核扩展」的逐层归因）
 - [ ] 补测 FP16 vs INT8（需 PC 端重转 FP16 rknn）
+- [ ] 24.66 波动归因：查 `/sys/class/devfreq/` NPU 频率 + 供电（5V3A vs 官方 5V4A）
 
 ## 工具链分工
 
